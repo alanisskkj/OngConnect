@@ -9,3 +9,4 @@ export type TabParamList = {
   Explorar: { usuario: string };
   Perfil: { usuario: string };
 };
+

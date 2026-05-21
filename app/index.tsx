@@ -47,3 +47,5 @@ export default function AppNavigation() {
     </Stack.Navigator>
   );
 }
+
+
