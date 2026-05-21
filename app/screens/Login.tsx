@@ -106,7 +106,7 @@ export default function Login({ navigation }: Props) {
             >
 
 
-                {/* Logo e nome do app */}
+                { }
                 <Animated.View style={[styles.logoArea, { transform: [{ scale: logoScale }] }]}>
                     <View style={styles.logoCircle}>
                         <Text style={styles.logoEmoji}>🌿</Text>
@@ -116,12 +116,12 @@ export default function Login({ navigation }: Props) {
                 </Animated.View>
 
 
-                {/* Card de Login (com animação de tremor em caso de erro) */}
+                { }
                 <Animated.View style={[styles.card, { transform: [{ translateX: shakeAnim }] }]}>
                     <Text style={styles.cardTitle}>Olá, quem é você? 👋</Text>
 
 
-                    {/* Input de nome */}
+                    { }
                     <View style={[styles.inputWrap, focused && styles.inputWrapFocused]}>
                         <Text style={styles.inputIcon}>✏️</Text>
                         <TextInput
@@ -141,10 +141,10 @@ export default function Login({ navigation }: Props) {
                         />
                     </View>
 
-                    {/* Mensagem de erro */}
+                    { }
                     {error ? <Text style={styles.error}>{error}</Text> : null}
 
-                    {/* Botão de login */}
+                    { }
                     <TouchableOpacity
                         style={[styles.btn, nome.trim().length < 2 && styles.btnDisabled]}
                         onPress={handleLogin}
@@ -153,7 +153,7 @@ export default function Login({ navigation }: Props) {
                         <Text style={styles.btnText}>Encontrar minhas ONG's 🌿</Text>
                     </TouchableOpacity>
 
-                    {/* Hint informativo */}
+                    { }
                     <Text style={styles.hint}>
                         Mais de {' '}
                         <Text style={styles.hintBold}>120 ONG's</Text>
@@ -161,7 +161,7 @@ export default function Login({ navigation }: Props) {
                     </Text>
                 </Animated.View>
 
-                {/* Emojis decorativos de pets */}
+                { }
                 <View style={styles.ongRow}>
                     {ONGS.map((p, i) => (
                         <Text key={i} style={styles.ongEmoji}>{p}</Text>

@@ -6,20 +6,18 @@ import {
     StyleSheet,
     Animated,
     ScrollView,
-    Alert,
+    Alert
 } from 'react-native';
 import { CompositeScreenProps } from '@react-navigation/native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TabParamList, RootStackParamList } from '../types/navigations';
 
-// Props compostas: combina tipos de Tab + Stack
 type Props = CompositeScreenProps<
     BottomTabScreenProps<TabParamList, 'Perfil'>,
     NativeStackScreenProps<RootStackParamList>
 >;
 
-// ===== DADOS DO MENU =====
 const MENU_ITEMS = [
     { emoji: '❤️', label: 'Meus Favoritos', sub: '3 ongs salvas', action: 'favoritos' },
     { emoji: '📋', label: 'Minhas Solicitações', sub: '1 em andamento', action: 'solicitacoes' },
@@ -29,15 +27,12 @@ const MENU_ITEMS = [
 ];
 
 export default function Perfil({ route, navigation }: Props) {
-    // ===== OBTÉM NOME DO USUÁRIO =====
     const usuario = route.params?.usuario || 'Visitante';
 
-    // ===== ANIMAÇÕES =====
     const fadeAnim = useRef(new Animated.Value(0)).current;
     const slideAnim = useRef(new Animated.Value(30)).current;
     const avatarScale = useRef(new Animated.Value(0.7)).current;
 
-    // ===== ANIMAÇÕES DE ENTRADA =====
     useEffect(() => {
         Animated.parallel([
             Animated.timing(fadeAnim, {
@@ -60,28 +55,28 @@ export default function Perfil({ route, navigation }: Props) {
         ]).start();
     }, []);
 
-    // ===== FUNÇÃO DE LOGOUT =====
-    const handleLogout = () => {
+    const handleEditInteresses = () => {
         Alert.alert(
-            'Sair',
-            'Tem certeza que deseja sair da sua conta?',
+            'Seus Interesses',
+            'Qual dessas causas você prefere apoiar no momento?',
             [
-                { text: 'Cancelar', style: 'cancel' },
                 {
-                    text: 'Sair',
-                    style: 'destructive',
-                    onPress: () => {
-                        navigation.reset({
-                            index: 0,
-                            routes: [{ name: 'Login' }],
-                        });
-                    },
+                    text: '📚 Educação',
+                    onPress: () => Alert.alert('Salvo!', 'Interesse em Educação atualizado com sucesso. 🎓')
                 },
-            ]
+                {
+                    text: '🌱 Meio Ambiente',
+                    onPress: () => Alert.alert('Salvo!', 'Interesse em Meio Ambiente atualizado com sucesso. 🌳')
+                },
+                {
+                    text: '🏥 Saúde',
+                    onPress: () => Alert.alert('Salvo!', 'Interesse em Saúde atualizado com sucesso. 🧠')
+                },
+            ],
+            { cancelable: true }
         );
     };
 
-    // ===== FUNÇÃO GENÉRICA PARA ITENS DO MENU =====
     const handleMenuItem = (action: string) => {
         Alert.alert(
             'Em breve!',
@@ -94,7 +89,6 @@ export default function Perfil({ route, navigation }: Props) {
     return (
         <View style={styles.root}>
             <ScrollView showsVerticalScrollIndicator={false}>
-                {/* ===== HEADER COM FUNDO DECORATIVO ===== */}
                 <View style={styles.headerBg}>
                     <View style={styles.blobHeader1} />
                     <View style={styles.blobHeader2} />
@@ -109,7 +103,7 @@ export default function Perfil({ route, navigation }: Props) {
                         },
                     ]}
                 >
-                    {/* ===== AVATAR DO USUÁRIO ===== */}
+                    { }
                     <Animated.View
                         style={[
                             styles.avatarArea,
@@ -127,7 +121,7 @@ export default function Perfil({ route, navigation }: Props) {
                     <Text style={styles.userName}>{usuario}</Text>
                     <Text style={styles.userSub}>Participante em potencial</Text>
 
-                    {/* ===== CARD DE ESTATÍSTICAS ===== */}
+                    { }
                     <View style={styles.statsCard}>
                         {[
                             { val: '3', label: 'Favoritos', emoji: '❤️' },
@@ -145,7 +139,7 @@ export default function Perfil({ route, navigation }: Props) {
                         ))}
                     </View>
 
-                    {/* ===== CARD DE DICA ===== */}
+                    { }
                     <View style={styles.tipCard}>
                         <Text style={styles.tipEmoji}>💡</Text>
                         <View style={styles.tipContent}>
@@ -156,7 +150,7 @@ export default function Perfil({ route, navigation }: Props) {
                         </View>
                     </View>
 
-                    {/* ===== MENU DE OPÇÕES ===== */}
+                    { }
                     <Text style={styles.menuTitle}>Minha conta</Text>
                     <View style={styles.menuCard}>
                         {MENU_ITEMS.map((item, i) => (
@@ -179,16 +173,24 @@ export default function Perfil({ route, navigation }: Props) {
                         ))}
                     </View>
 
-                    {/* ===== BOTÃO DE LOGOUT ===== */}
+                    { }
+                    <TouchableOpacity
+                        style={styles.interessesBtn}
+                        onPress={handleEditInteresses}
+                        activeOpacity={0.8}
+                    >
+                        <Text style={styles.interessesText}>✨ Editar Interesses</Text>
+                    </TouchableOpacity>
+
+                    { }
                     <TouchableOpacity
                         style={styles.logoutBtn}
-                        onPress={handleLogout}
-                        activeOpacity={0.85}
+                        onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Login' }] })}
                     >
                         <Text style={styles.logoutText}>Sair da conta</Text>
                     </TouchableOpacity>
 
-                    <Text style={styles.version}>OngConnect v1.0.0 · Feito com 🧩</Text>
+                    <Text style={styles.version}>OngConnect v1.0.0 · Alanis Venerruche de Carvalho 🎨</Text>
                 </Animated.View>
             </ScrollView>
         </View>
@@ -405,8 +407,29 @@ const styles = StyleSheet.create({
         color: '#BBA89A',
         fontWeight: '300',
     },
+    interessesBtn: {
+        marginTop: 24,
+        width: '100%',
+        height: 50,
+        borderRadius: 14,
+        backgroundColor: '#ecf3ea',
+        borderWidth: 2,
+        borderColor: '#439245',
+        justifyContent: 'center',
+        alignItems: 'center',
+        shadowColor: '#439245',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 6,
+        elevation: 1,
+    },
+    interessesText: {
+        fontSize: 15,
+        fontWeight: '700',
+        color: '#439245',
+    },
     logoutBtn: {
-        marginTop: 20,
+        marginTop: 12,
         width: '100%',
         height: 50,
         borderRadius: 14,
