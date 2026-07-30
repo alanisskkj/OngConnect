@@ -20,7 +20,9 @@ const ONGS_DETALHES: Detalhes[] = [
     { id: '2', nome: 'Mente Sã', causa: 'Saúde Mental', fundacao: '2018', cidade: 'Rio de Janeiro, RJ', cor: '#F3E5F5', emoji: '🧠' },
     { id: '3', nome: 'EcoHorizonte', causa: 'Reflorestamento', fundacao: '2010', cidade: 'Manaus, AM', cor: '#E8F5E9', emoji: '🌳' },
     { id: '4', nome: 'Prato Cheio', causa: 'Combate à Fome', fundacao: '2020', cidade: 'Salvador, BA', cor: '#FFF3E0', emoji: '🍲' },
-    { id: '5', nome: 'Código do Futuro', causa: 'Educação Tecnológica', fundacao: '2022', cidade: 'Recife, PE', cor: '#E0F7FA', emoji: '💻' },
+    {
+        id: '5', nome: 'Código do Futuro', causa: 'Educação Tecnológica', fundacao: '2022', cidade: 'Recife, PE', cor: '#E0F7FA', emoji: '💻'
+    },
 ];
 
 export default function Detalhes({ route, navigation }: Props) {

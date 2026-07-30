@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
     View,
     Text,
@@ -6,12 +6,17 @@ import {
     StyleSheet,
     Animated,
     ScrollView,
-    Alert
+    Alert,
+    FlatList,
+    Dimensions,
+    Image
 } from 'react-native';
 import { CompositeScreenProps } from '@react-navigation/native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TabParamList, RootStackParamList } from '../types/navigations';
+import * as ImagePicker from 'expo-image-picker';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type Props = CompositeScreenProps<
     BottomTabScreenProps<TabParamList, 'Perfil'>,
@@ -26,12 +31,51 @@ const MENU_ITEMS = [
     { emoji: '⚙️', label: 'Configurações', sub: 'Conta e privacidade', action: 'config' },
 ];
 
+const { width } = Dimensions.get('window');
+const columnWidth = (width - 80) / 3;
+
 export default function Perfil({ route, navigation }: Props) {
-    const usuario = route.params?.usuario || 'Visitante';
+    const [images, setImages] = useState<string[]>([]);
 
     const fadeAnim = useRef(new Animated.Value(0)).current;
     const slideAnim = useRef(new Animated.Value(30)).current;
     const avatarScale = useRef(new Animated.Value(0.7)).current;
+
+    const takePhoto = async () => {
+        const { status } = await ImagePicker.requestCameraPermissionsAsync();
+        if (status !== 'granted') {
+            Alert.alert('Permissão Negada', 'Precisamos de acesso à câmera para registrar a foto.');
+            return;
+        }
+
+        const result = await ImagePicker.launchCameraAsync({
+            allowsEditing: true,
+            aspect: [4, 3],
+            quality: 0.7,
+        });
+
+        if (!result.canceled && result.assets[0]?.uri) {
+            setImages(prev => [result.assets[0].uri, ...prev]);
+        }
+    };
+
+    const pickImage = async () => {
+        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (status !== 'granted') {
+            Alert.alert('Permissão Negada', 'Precisamos de acesso às suas fotos.');
+            return;
+        }
+
+        const result = await ImagePicker.launchImageLibraryAsync({
+            allowsEditing: true,
+            aspect: [4, 3],
+            quality: 0.7,
+        });
+
+        if (!result.canceled && result.assets[0]?.uri) {
+            setImages(prev => [result.assets[0].uri, ...prev]);
+        }
+    };
 
     useEffect(() => {
         Animated.parallel([
@@ -60,35 +104,25 @@ export default function Perfil({ route, navigation }: Props) {
             'Seus Interesses',
             'Qual dessas causas você prefere apoiar no momento?',
             [
-                {
-                    text: '📚 Educação',
-                    onPress: () => Alert.alert('Salvo!', 'Interesse em Educação atualizado com sucesso. 🎓')
-                },
-                {
-                    text: '🌱 Meio Ambiente',
-                    onPress: () => Alert.alert('Salvo!', 'Interesse em Meio Ambiente atualizado com sucesso. 🌳')
-                },
-                {
-                    text: '🏥 Saúde',
-                    onPress: () => Alert.alert('Salvo!', 'Interesse em Saúde atualizado com sucesso. 🧠')
-                },
+                { text: '📚 Educação', onPress: () => Alert.alert('Salvo!', 'Interesse em Educação atualizado. 🎓') },
+                { text: '🌱 Meio Ambiente', onPress: () => Alert.alert('Salvo!', 'Interesse em Meio Ambiente atualizado. 🌳') },
+                { text: '🏥 Saúde', onPress: () => Alert.alert('Salvo!', 'Interesse em Saúde atualizado. 🧠') },
             ],
             { cancelable: true }
         );
     };
 
     const handleMenuItem = (action: string) => {
-        Alert.alert(
-            'Em breve!',
-            `A funcionalidade "${action}" estará disponível em breve. 🐾`
-        );
+        Alert.alert('Em breve!', `A funcionalidade "${action}" estará disponível em breve. 🐾`);
     };
 
+    const usuario = route.params?.usuario || 'Visitante';
     const inicial = usuario.charAt(0).toUpperCase();
 
     return (
-        <View style={styles.root}>
+        <SafeAreaView style={styles.root}>
             <ScrollView showsVerticalScrollIndicator={false}>
+                { }
                 <View style={styles.headerBg}>
                     <View style={styles.blobHeader1} />
                     <View style={styles.blobHeader2} />
@@ -119,14 +153,44 @@ export default function Perfil({ route, navigation }: Props) {
                     </Animated.View>
 
                     <Text style={styles.userName}>{usuario}</Text>
-                    <Text style={styles.userSub}>Participante em potencial</Text>
+                    <Text style={styles.userSub}>Voluntário Ativo</Text>
 
                     { }
+                    <View style={styles.galleryCard}>
+                        <Text style={styles.cardTitle}>Fotos das Minhas Causas 📸</Text>
+
+                        <View style={styles.buttonRow}>
+                            <TouchableOpacity style={styles.actionBtn} onPress={takePhoto}>
+                                <Text style={styles.actionBtnText}>Tirar Foto 📷</Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity style={[styles.actionBtn, styles.btnGallery]} onPress={pickImage}>
+                                <Text style={styles.actionBtnText}>Galeria 🖼️</Text>
+                            </TouchableOpacity>
+                        </View>
+
+                        { }
+                        <FlatList
+                            data={images}
+                            keyExtractor={(_, index) => index.toString()}
+                            numColumns={3}
+                            scrollEnabled={false}
+                            contentContainerStyle={styles.listContent}
+                            renderItem={({ item }) => (
+                                <Image source={{ uri: item }} style={styles.thumbnail} />
+                            )}
+                            ListEmptyComponent={
+                                <Text style={styles.emptyText}>Nenhuma foto adicionada ainda.</Text>
+                            }
+                        />
+                    </View>
+
+                    {}
                     <View style={styles.statsCard}>
                         {[
                             { val: '3', label: 'Favoritos', emoji: '❤️' },
                             { val: '1', label: 'Pedidos', emoji: '📋' },
-                            { val: '0', label: 'Participa', emoji: '🏡' },
+                            { val: `${images.length}`, label: 'Fotos', emoji: '📸' },
                         ].map((s, i) => (
                             <React.Fragment key={i}>
                                 {i > 0 && <View style={styles.statDivider} />}
@@ -139,18 +203,18 @@ export default function Perfil({ route, navigation }: Props) {
                         ))}
                     </View>
 
-                    { }
+                    {}
                     <View style={styles.tipCard}>
                         <Text style={styles.tipEmoji}>💡</Text>
                         <View style={styles.tipContent}>
                             <Text style={styles.tipTitle}>Sabia que?</Text>
                             <Text style={styles.tipText}>
-                                Fazer parte de uma ONG traz um novo sentido à vida e pode aumentar sua sensação de propósito e bem-estar em até 60%!
+                                Fazer parte de uma ONG traz um novo sentido à vida e aumenta sua sensação de bem-estar em até 60%!
                             </Text>
                         </View>
                     </View>
 
-                    { }
+                    {}
                     <Text style={styles.menuTitle}>Minha conta</Text>
                     <View style={styles.menuCard}>
                         {MENU_ITEMS.map((item, i) => (
@@ -173,7 +237,7 @@ export default function Perfil({ route, navigation }: Props) {
                         ))}
                     </View>
 
-                    { }
+                    {}
                     <TouchableOpacity
                         style={styles.interessesBtn}
                         onPress={handleEditInteresses}
@@ -182,7 +246,6 @@ export default function Perfil({ route, navigation }: Props) {
                         <Text style={styles.interessesText}>✨ Editar Interesses</Text>
                     </TouchableOpacity>
 
-                    { }
                     <TouchableOpacity
                         style={styles.logoutBtn}
                         onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Login' }] })}
@@ -193,7 +256,7 @@ export default function Perfil({ route, navigation }: Props) {
                     <Text style={styles.version}>OngConnect v1.0.0 · Alanis Venerruche de Carvalho 🎨</Text>
                 </Animated.View>
             </ScrollView>
-        </View>
+        </SafeAreaView>
     );
 }
 
@@ -203,7 +266,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#ecf3ea',
     },
     headerBg: {
-        height: 200,
+        height: 180,
         backgroundColor: '#439245',
         position: 'absolute',
         top: 0,
@@ -233,13 +296,13 @@ const styles = StyleSheet.create({
     },
     container: {
         alignItems: 'center',
-        paddingHorizontal: 24,
-        paddingTop: 60,
+        paddingHorizontal: 20,
+        paddingTop: 40,
         paddingBottom: 40,
     },
     avatarArea: {
         position: 'relative',
-        marginBottom: 16,
+        marginBottom: 12,
     },
     avatarCircle: {
         width: 90,
@@ -250,10 +313,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderWidth: 4,
         borderColor: '#f2fdee',
-        shadowColor: '#439245',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.2,
-        shadowRadius: 16,
         elevation: 8,
     },
     avatarText: {
@@ -278,29 +337,76 @@ const styles = StyleSheet.create({
         fontSize: 14,
     },
     userName: {
-        fontSize: 26,
+        fontSize: 24,
         fontWeight: '800',
         color: '#3D2314',
-        letterSpacing: -0.5,
     },
     userSub: {
         fontSize: 14,
-        color: '#9A7A6A',
-        marginTop: 4,
+        color: '#6e6e6e',
+        marginTop: 2,
         fontStyle: 'italic',
+    },
+    galleryCard: {
+        backgroundColor: '#FFF',
+        borderRadius: 20,
+        padding: 16,
+        marginTop: 20,
+        width: '100%',
+        elevation: 3,
+    },
+    cardTitle: {
+        fontSize: 16,
+        fontWeight: '700',
+        color: '#3D2314',
+        marginBottom: 12,
+    },
+    buttonRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        gap: 10,
+        marginBottom: 12,
+    },
+    actionBtn: {
+        flex: 1,
+        paddingVertical: 10,
+        borderRadius: 10,
+        backgroundColor: '#439245',
+        alignItems: 'center',
+    },
+    btnGallery: {
+        backgroundColor: '#2ecc71',
+    },
+    actionBtnText: {
+        color: '#FFF',
+        fontWeight: 'bold',
+        fontSize: 13,
+    },
+    listContent: {
+        paddingVertical: 6,
+    },
+    thumbnail: {
+        width: columnWidth,
+        height: columnWidth,
+        margin: 4,
+        borderRadius: 8,
+        backgroundColor: '#eee',
+    },
+    emptyText: {
+        textAlign: 'center',
+        marginVertical: 15,
+        color: '#95a5a6',
+        fontStyle: 'italic',
+        fontSize: 13,
     },
     statsCard: {
         flexDirection: 'row',
         backgroundColor: '#FFF',
         borderRadius: 20,
-        padding: 20,
-        marginTop: 24,
+        padding: 18,
+        marginTop: 16,
         width: '100%',
-        shadowColor: '#3D2314',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.08,
-        shadowRadius: 16,
-        elevation: 4,
+        elevation: 3,
     },
     stat: {
         flex: 1,
@@ -316,7 +422,7 @@ const styles = StyleSheet.create({
         marginBottom: 4,
     },
     statVal: {
-        fontSize: 22,
+        fontSize: 20,
         fontWeight: '800',
         color: '#3D2314',
     },
@@ -346,30 +452,25 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '700',
         color: '#b5eba8',
-        marginBottom: 4,
+        marginBottom: 2,
     },
     tipText: {
-        fontSize: 13,
+        fontSize: 12,
         color: '#d0e5cb',
-        lineHeight: 18,
+        lineHeight: 16,
     },
     menuTitle: {
         fontSize: 18,
         fontWeight: '800',
         color: '#3D2314',
         alignSelf: 'flex-start',
-        marginTop: 24,
-        marginBottom: 12,
-        letterSpacing: -0.3,
+        marginTop: 20,
+        marginBottom: 10,
     },
     menuCard: {
         backgroundColor: '#FFF',
         borderRadius: 20,
         width: '100%',
-        shadowColor: '#3D2314',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.06,
-        shadowRadius: 12,
         elevation: 3,
         overflow: 'hidden',
     },
@@ -377,7 +478,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 16,
-        paddingVertical: 14,
+        paddingVertical: 12,
         gap: 12,
     },
     menuItemBorder: {
@@ -385,53 +486,46 @@ const styles = StyleSheet.create({
         borderBottomColor: '#F5EDE4',
     },
     menuEmoji: {
-        fontSize: 20,
-        width: 32,
+        fontSize: 18,
+        width: 28,
         textAlign: 'center',
     },
     menuText: {
         flex: 1,
     },
     menuLabel: {
-        fontSize: 15,
+        fontSize: 14,
         fontWeight: '600',
         color: '#3D2314',
     },
     menuSub: {
-        fontSize: 12,
+        fontSize: 11,
         color: '#9A7A6A',
-        marginTop: 1,
     },
     menuArrow: {
-        fontSize: 20,
+        fontSize: 18,
         color: '#BBA89A',
-        fontWeight: '300',
     },
     interessesBtn: {
-        marginTop: 24,
+        marginTop: 20,
         width: '100%',
-        height: 50,
+        height: 48,
         borderRadius: 14,
         backgroundColor: '#ecf3ea',
         borderWidth: 2,
         borderColor: '#439245',
         justifyContent: 'center',
         alignItems: 'center',
-        shadowColor: '#439245',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 6,
-        elevation: 1,
     },
     interessesText: {
-        fontSize: 15,
+        fontSize: 14,
         fontWeight: '700',
         color: '#439245',
     },
     logoutBtn: {
-        marginTop: 12,
+        marginTop: 10,
         width: '100%',
-        height: 50,
+        height: 48,
         borderRadius: 14,
         borderWidth: 2,
         borderColor: '#E05C5C',
@@ -439,15 +533,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     logoutText: {
-        fontSize: 15,
+        fontSize: 14,
         fontWeight: '700',
         color: '#E05C5C',
     },
     version: {
-        fontSize: 12,
+        fontSize: 11,
         color: '#BBA89A',
-        marginTop: 20,
+        marginTop: 18,
     },
 });
-
-
