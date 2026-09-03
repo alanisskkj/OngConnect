@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -15,6 +15,7 @@ import { CompositeScreenProps } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TabParamList, RootStackParamList } from '../types/navigations';
 import { Accelerometer } from 'expo-sensors';
+import NetInfo from '@react-native-community/netinfo';
 
 type Props = CompositeScreenProps<
   BottomTabScreenProps<TabParamList, 'Explorar'>,
@@ -42,6 +43,15 @@ const ONGS_DATA: Ong[] = [
 export default function Home({ route, navigation }: Props) {
   const usuario = route.params?.usuario || 'Visitante';
   const fadeAnim = useRef(new Animated.Value(0)).current;
+  const [isConnected, setIsConnected] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsConnected(state.isConnected && state.isInternetReachable !== false);
+    });
+
+    return unsubscribe;
+  }, []);
 
   // 🔄 REQUISITO 2: Shake to Refresh no Dashboard
   useEffect(() => {
@@ -116,6 +126,25 @@ export default function Home({ route, navigation }: Props) {
               <Text style={styles.title}>
                 Ajude o próximo e aumente seu bem-estar
               </Text>
+              <View style={styles.networkStatus}>
+                <View
+                  style={[
+                    styles.networkDot,
+                    isConnected === true
+                      ? styles.networkOnline
+                      : isConnected === false
+                        ? styles.networkOffline
+                        : styles.networkChecking,
+                  ]}
+                />
+                <Text style={styles.networkText}>
+                  {isConnected === null
+                    ? 'Verificando conexão...'
+                    : isConnected
+                      ? 'Online'
+                      : 'Offline'}
+                </Text>
+              </View>
               <Text style={styles.hintText}>
                 📳 Dica: Chacoalhe o celular para sincronizar!
               </Text>
@@ -156,6 +185,31 @@ const styles = StyleSheet.create({
     color: '#439245',
     marginTop: 8,
     fontWeight: '600',
+  },
+  networkStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  networkDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    marginRight: 7,
+  },
+  networkOnline: {
+    backgroundColor: '#439245',
+  },
+  networkOffline: {
+    backgroundColor: '#C0392B',
+  },
+  networkChecking: {
+    backgroundColor: '#B38B35',
+  },
+  networkText: {
+    fontSize: 13,
+    color: '#5A3A2A',
+    fontWeight: '700',
   },
   card: {
     flexDirection: 'row',

@@ -17,6 +17,8 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TabParamList, RootStackParamList } from '../types/navigations';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import NetInfo from '@react-native-community/netinfo';
+import { Ionicons } from '@expo/vector-icons';
 
 type Props = CompositeScreenProps<
     BottomTabScreenProps<TabParamList, 'Perfil'>,
@@ -36,6 +38,8 @@ const columnWidth = (width - 80) / 3;
 
 export default function Perfil({ route, navigation }: Props) {
     const [images, setImages] = useState<string[]>([]);
+    const [isConnected, setIsConnected] = useState<boolean | null>(null);
+    const [isInternetReachable, setIsInternetReachable] = useState<boolean | null>(null);
 
     const fadeAnim = useRef(new Animated.Value(0)).current;
     const slideAnim = useRef(new Animated.Value(30)).current;
@@ -99,6 +103,15 @@ export default function Perfil({ route, navigation }: Props) {
         ]).start();
     }, []);
 
+    useEffect(() => {
+        const unsubscribe = NetInfo.addEventListener(state => {
+            setIsConnected(state.isConnected);
+            setIsInternetReachable(state.isInternetReachable);
+        });
+
+        return unsubscribe;
+    }, []);
+
     const handleEditInteresses = () => {
         Alert.alert(
             'Seus Interesses',
@@ -155,6 +168,39 @@ export default function Perfil({ route, navigation }: Props) {
                     <Text style={styles.userName}>{usuario}</Text>
                     <Text style={styles.userSub}>Voluntário Ativo</Text>
 
+                    <View style={styles.networkCard}>
+                        <View style={[
+                            styles.networkIcon,
+                            { backgroundColor: isConnected === false ? '#FDE8E8' : '#E8F5E9' },
+                        ]}>
+                            <Ionicons
+                                name={isConnected === false ? 'cloud-offline-outline' : 'wifi-outline'}
+                                size={24}
+                                color={isConnected === false ? '#D64545' : '#439245'}
+                            />
+                        </View>
+                        <View style={styles.networkInfo}>
+                            <Text style={styles.networkLabel}>Status da rede</Text>
+                            <Text style={[
+                                styles.networkStatus,
+                                { color: isConnected === false ? '#D64545' : '#439245' },
+                            ]}>
+                                {isConnected === null
+                                    ? 'Verificando...'
+                                    : isConnected
+                                        ? 'Online'
+                                        : 'Offline'}
+                            </Text>
+                        </View>
+                        <View style={[
+                            styles.networkDot,
+                            { backgroundColor: isConnected === false ? '#D64545' : '#439245' },
+                        ]} />
+                        <Text style={styles.networkInternet}>
+                            {isInternetReachable === false ? 'Sem internet' : 'Internet OK'}
+                        </Text>
+                    </View>
+
                     { }
                     <View style={styles.galleryCard}>
                         <Text style={styles.cardTitle}>Fotos das Minhas Causas 📸</Text>
@@ -185,7 +231,7 @@ export default function Perfil({ route, navigation }: Props) {
                         />
                     </View>
 
-                    {}
+                    { }
                     <View style={styles.statsCard}>
                         {[
                             { val: '3', label: 'Favoritos', emoji: '❤️' },
@@ -203,7 +249,7 @@ export default function Perfil({ route, navigation }: Props) {
                         ))}
                     </View>
 
-                    {}
+                    { }
                     <View style={styles.tipCard}>
                         <Text style={styles.tipEmoji}>💡</Text>
                         <View style={styles.tipContent}>
@@ -214,7 +260,7 @@ export default function Perfil({ route, navigation }: Props) {
                         </View>
                     </View>
 
-                    {}
+                    { }
                     <Text style={styles.menuTitle}>Minha conta</Text>
                     <View style={styles.menuCard}>
                         {MENU_ITEMS.map((item, i) => (
@@ -237,7 +283,7 @@ export default function Perfil({ route, navigation }: Props) {
                         ))}
                     </View>
 
-                    {}
+                    { }
                     <TouchableOpacity
                         style={styles.interessesBtn}
                         onPress={handleEditInteresses}
@@ -346,6 +392,47 @@ const styles = StyleSheet.create({
         color: '#6e6e6e',
         marginTop: 2,
         fontStyle: 'italic',
+    },
+    networkCard: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#FFF',
+        borderRadius: 16,
+        padding: 12,
+        marginTop: 16,
+        width: '100%',
+        elevation: 3,
+    },
+    networkIcon: {
+        width: 44,
+        height: 44,
+        borderRadius: 14,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    networkInfo: {
+        flex: 1,
+        marginLeft: 12,
+    },
+    networkLabel: {
+        fontSize: 12,
+        color: '#9A7A6A',
+    },
+    networkStatus: {
+        fontSize: 16,
+        fontWeight: '800',
+        marginTop: 2,
+    },
+    networkDot: {
+        width: 9,
+        height: 9,
+        borderRadius: 5,
+        marginRight: 6,
+    },
+    networkInternet: {
+        fontSize: 11,
+        color: '#6e6e6e',
+        fontWeight: '600',
     },
     galleryCard: {
         backgroundColor: '#FFF',
