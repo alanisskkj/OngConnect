@@ -1,34 +1,15 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Button, KeyboardAvoidingView, Platform, StatusBar } from 'react-native';
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../types/navigations";
+import { RootStackParamList, useOngs } from "../types/navigations";
 
 type Props = NativeStackScreenProps<RootStackParamList, 'OngDetalhes'>;
 
-type Detalhes = {
-    id: string;
-    nome: string;
-    causa: string;
-    fundacao: string;
-    cidade: string;
-    cor: string;
-    emoji: string;
-};
-
-const ONGS_DETALHES: Detalhes[] = [
-    { id: '1', nome: 'Patas Amigas', causa: 'Proteção Animal', fundacao: '2015', cidade: 'Curitiba, PR', cor: '#E3F2FD', emoji: '🐾' },
-    { id: '2', nome: 'Mente Sã', causa: 'Saúde Mental', fundacao: '2018', cidade: 'Rio de Janeiro, RJ', cor: '#F3E5F5', emoji: '🧠' },
-    { id: '3', nome: 'EcoHorizonte', causa: 'Reflorestamento', fundacao: '2010', cidade: 'Manaus, AM', cor: '#E8F5E9', emoji: '🌳' },
-    { id: '4', nome: 'Prato Cheio', causa: 'Combate à Fome', fundacao: '2020', cidade: 'Salvador, BA', cor: '#FFF3E0', emoji: '🍲' },
-    {
-        id: '5', nome: 'Código do Futuro', causa: 'Educação Tecnológica', fundacao: '2022', cidade: 'Recife, PE', cor: '#E0F7FA', emoji: '💻'
-    },
-];
-
 export default function Detalhes({ route, navigation }: Props) {
     const { ongId, nomeOng } = route.params;
+    const { ongs } = useOngs();
 
-    const ongInfo = ONGS_DETALHES.find(ong => ong.id === ongId);
+    const ongInfo = ongs.find(ong => ong.id === ongId);
 
     return (
 
@@ -55,6 +36,9 @@ export default function Detalhes({ route, navigation }: Props) {
 
                     <Text style={styles.desc}>
                         📌 <Text style={{ fontWeight: 'bold' }}>Causa:</Text> {ongInfo?.causa}
+                    </Text>
+                    <Text style={styles.desc}>
+                        🎯 <Text style={{ fontWeight: 'bold' }}>Objetivo:</Text> {ongInfo?.objetivo}
                     </Text>
                     <Text style={styles.desc}>
                         📍 <Text style={{ fontWeight: 'bold' }}>Cidade:</Text> {ongInfo?.cidade}

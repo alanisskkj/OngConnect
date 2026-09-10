@@ -9,7 +9,8 @@ import {
     Alert,
     FlatList,
     Dimensions,
-    Image
+    Image,
+    Modal
 } from 'react-native';
 import { CompositeScreenProps } from '@react-navigation/native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -40,6 +41,8 @@ export default function Perfil({ route, navigation }: Props) {
     const [images, setImages] = useState<string[]>([]);
     const [isConnected, setIsConnected] = useState<boolean | null>(null);
     const [isInternetReachable, setIsInternetReachable] = useState<boolean | null>(null);
+    const [interessesModalVisible, setInteressesModalVisible] = useState(false);
+    const [interesseSelecionado, setInteresseSelecionado] = useState<string | null>(null);
 
     const fadeAnim = useRef(new Animated.Value(0)).current;
     const slideAnim = useRef(new Animated.Value(30)).current;
@@ -113,16 +116,16 @@ export default function Perfil({ route, navigation }: Props) {
     }, []);
 
     const handleEditInteresses = () => {
-        Alert.alert(
-            'Seus Interesses',
-            'Qual dessas causas você prefere apoiar no momento?',
-            [
-                { text: '📚 Educação', onPress: () => Alert.alert('Salvo!', 'Interesse em Educação atualizado. 🎓') },
-                { text: '🌱 Meio Ambiente', onPress: () => Alert.alert('Salvo!', 'Interesse em Meio Ambiente atualizado. 🌳') },
-                { text: '🏥 Saúde', onPress: () => Alert.alert('Salvo!', 'Interesse em Saúde atualizado. 🧠') },
-            ],
-            { cancelable: true }
-        );
+        setInteressesModalVisible(true);
+    };
+
+    const salvarInteresse = () => {
+        if (!interesseSelecionado) {
+            return;
+        }
+
+        setInteressesModalVisible(false);
+        Alert.alert('Salvo!', `Interesse em ${interesseSelecionado} atualizado.`);
     };
 
     const handleMenuItem = (action: string) => {
@@ -302,6 +305,63 @@ export default function Perfil({ route, navigation }: Props) {
                     <Text style={styles.version}>OngConnect v1.0.0 · Alanis Venerruche de Carvalho 🎨</Text>
                 </Animated.View>
             </ScrollView>
+
+            <Modal
+                visible={interessesModalVisible}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setInteressesModalVisible(false)}
+            >
+                <View style={styles.dialogOverlay}>
+                    <View style={styles.dialogContent}>
+                        <Text style={styles.dialogTitle}>Editar Interesses</Text>
+                        <Text style={styles.dialogDescription}>
+                            Qual causa você prefere apoiar?
+                        </Text>
+
+                        {[
+                            { label: 'Educação', emoji: '📚' },
+                            { label: 'Meio Ambiente', emoji: '🌱' },
+                            { label: 'Saúde', emoji: '🏥' },
+                        ].map(causa => (
+                            <TouchableOpacity
+                                key={causa.label}
+                                style={[
+                                    styles.causeOption,
+                                    interesseSelecionado === causa.label && styles.causeOptionSelected,
+                                ]}
+                                onPress={() => setInteresseSelecionado(causa.label)}
+                                activeOpacity={0.8}
+                            >
+                                <Text style={styles.causeEmoji}>{causa.emoji}</Text>
+                                <Text style={styles.causeLabel}>{causa.label}</Text>
+                                <Text style={styles.causeCheck}>
+                                    {interesseSelecionado === causa.label ? '✓' : ''}
+                                </Text>
+                            </TouchableOpacity>
+                        ))}
+
+                        <View style={styles.dialogActions}>
+                            <TouchableOpacity
+                                style={styles.dialogCancel}
+                                onPress={() => setInteressesModalVisible(false)}
+                            >
+                                <Text style={styles.dialogCancelText}>Cancelar</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={[
+                                    styles.dialogSave,
+                                    !interesseSelecionado && styles.dialogSaveDisabled,
+                                ]}
+                                onPress={salvarInteresse}
+                                disabled={!interesseSelecionado}
+                            >
+                                <Text style={styles.dialogSaveText}>Salvar</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
         </SafeAreaView>
     );
 }
@@ -608,6 +668,90 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '700',
         color: '#439245',
+    },
+    dialogOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.55)',
+        justifyContent: 'center',
+        padding: 24,
+    },
+    dialogContent: {
+        backgroundColor: '#FFF',
+        borderRadius: 20,
+        padding: 20,
+        elevation: 10,
+    },
+    dialogTitle: {
+        fontSize: 22,
+        fontWeight: '800',
+        color: '#3D2314',
+    },
+    dialogDescription: {
+        fontSize: 14,
+        color: '#6e6e6e',
+        marginTop: 6,
+        marginBottom: 16,
+    },
+    causeOption: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        minHeight: 52,
+        paddingHorizontal: 12,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: '#E5E5E5',
+        marginBottom: 10,
+    },
+    causeOptionSelected: {
+        borderColor: '#439245',
+        backgroundColor: '#ecf3ea',
+    },
+    causeEmoji: {
+        fontSize: 20,
+        marginRight: 10,
+    },
+    causeLabel: {
+        flex: 1,
+        fontSize: 15,
+        fontWeight: '600',
+        color: '#3D2314',
+    },
+    causeCheck: {
+        width: 20,
+        fontSize: 18,
+        fontWeight: '800',
+        color: '#439245',
+        textAlign: 'center',
+    },
+    dialogActions: {
+        flexDirection: 'row',
+        justifyContent: 'flex-end',
+        gap: 10,
+        marginTop: 8,
+    },
+    dialogCancel: {
+        justifyContent: 'center',
+        paddingHorizontal: 14,
+        height: 44,
+    },
+    dialogCancelText: {
+        color: '#6e6e6e',
+        fontWeight: '700',
+    },
+    dialogSave: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: 44,
+        paddingHorizontal: 20,
+        borderRadius: 10,
+        backgroundColor: '#439245',
+    },
+    dialogSaveDisabled: {
+        backgroundColor: '#B8C7B5',
+    },
+    dialogSaveText: {
+        color: '#FFF',
+        fontWeight: '700',
     },
     logoutBtn: {
         marginTop: 10,

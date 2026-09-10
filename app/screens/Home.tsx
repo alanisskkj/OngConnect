@@ -13,7 +13,7 @@ import {
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { CompositeScreenProps } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { TabParamList, RootStackParamList } from '../types/navigations';
+import { Ong, TabParamList, RootStackParamList, useOngs } from '../types/navigations';
 import { Accelerometer } from 'expo-sensors';
 import NetInfo from '@react-native-community/netinfo';
 
@@ -22,26 +22,9 @@ type Props = CompositeScreenProps<
   NativeStackScreenProps<RootStackParamList>
 >;
 
-type Ong = {
-  id: string;
-  nome: string;
-  causa: string;
-  fundacao: string;
-  cidade: string;
-  cor: string;
-  emoji: string;
-};
-
-const ONGS_DATA: Ong[] = [
-  { id: '1', nome: 'Patas Amigas', causa: 'Proteção Animal', fundacao: '2015', cidade: 'Curitiba, PR', cor: '#E3F2FD', emoji: '🐾' },
-  { id: '2', nome: 'Mente Sã', causa: 'Saúde Mental', fundacao: '2018', cidade: 'Rio de Janeiro, RJ', cor: '#F3E5F5', emoji: '🧠' },
-  { id: '3', nome: 'EcoHorizonte', causa: 'Reflorestamento', fundacao: '2010', cidade: 'Manaus, AM', cor: '#E8F5E9', emoji: '🌳' },
-  { id: '4', nome: 'Prato Cheio', causa: 'Combate à Fome', fundacao: '2020', cidade: 'Salvador, BA', cor: '#FFF3E0', emoji: '🍲' },
-  { id: '5', nome: 'Código do Futuro', causa: 'Educação Tecnológica', fundacao: '2022', cidade: 'Recife, PE', cor: '#E0F7FA', emoji: '💻' },
-];
-
 export default function Home({ route, navigation }: Props) {
   const usuario = route.params?.usuario || 'Visitante';
+  const { ongs } = useOngs();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const [isConnected, setIsConnected] = useState<boolean | null>(null);
 
@@ -116,7 +99,7 @@ export default function Home({ route, navigation }: Props) {
 
       <Animated.View style={{ flex: 1, opacity: fadeAnim }}>
         <FlatList
-          data={ONGS_DATA}
+          data={ongs}
           keyExtractor={(item) => item.id}
           renderItem={renderOngItem}
           contentContainerStyle={styles.listContent}
